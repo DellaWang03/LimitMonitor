@@ -80,10 +80,15 @@ def _prepare_financial_tool_pool(df: pd.DataFrame, logger: Any = None) -> pd.Dat
     if df.empty:
         return pd.DataFrame({"代码": [], "简称": []})
 
-    if "品种" in df.columns:
-        df = df[df["品种"].astype(str).str.strip() == "可转债"].copy()
+    rating_column = "金融工具自动评级"
+    if rating_column not in df.columns:
         if logger is not None:
-            logger.info(f"    ✓ 筛选品种='可转债': {len(df)} 行")
+            logger.error("  金融工具池设置缺少'金融工具自动评级'列，无法筛选高收益")
+        return pd.DataFrame({"代码": [], "简称": []})
+
+    df = df[df[rating_column].apply(clean_tool_pool_text) == "高收益"].copy()
+    if logger is not None:
+        logger.info(f"    ✓ 筛选金融工具自动评级='高收益': {len(df)} 行")
 
     cols_to_keep = [col for col in ("代码", "简称") if col in df.columns]
     if not cols_to_keep:
@@ -109,7 +114,7 @@ def _prepare_financial_tool_pool(df: pd.DataFrame, logger: Any = None) -> pd.Dat
     code_count = df["代码"].notna().sum()
     name_count = df["简称"].notna().sum()
     if logger is not None:
-        logger.info(f"  金融工具池设置（可转债白名单）: {len(df)} 行 (代码: {code_count}, 简称: {name_count})")
+        logger.info(f"  金融工具池设置（高收益白名单）: {len(df)} 行 (代码: {code_count}, 简称: {name_count})")
         valid_names = df["简称"].dropna().head(10).tolist()
         if valid_names:
             logger.info(f"    前10个简称: {valid_names}")

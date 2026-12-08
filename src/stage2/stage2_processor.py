@@ -519,12 +519,12 @@ class Stage2Processor:
     
     def query_financial_tool_pool(self) -> pd.DataFrame:
         """
-        查询: 金融工具池设置（可转债白名单）
+        查询: 金融工具池设置（高收益白名单）
         数据源: 金融工具池设置.xlsx
         注意：该文件样式表损坏，使用手动XML解析
         
-        重要：与PBI M-code保持一致
-        - 只筛选"品种" = "可转债"的记录
+        筛选口径：
+        - 只筛选"金融工具自动评级" = "高收益"的记录，不限制品种
         - 保留"代码"和"简称"列（同时支持代码匹配和简称匹配，提高兼容性）
         """
         file_path = self._data_file_path("金融工具池设置.xlsx")

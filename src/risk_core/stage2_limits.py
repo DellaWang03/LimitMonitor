@@ -880,7 +880,7 @@ class Stage2RiskEngine:
         M-code: 高收益债券持仓明细
 
         高收益识别规则：
-        1. 优先级最高：资产代码/主证券代码/资产名称/主证券名称命中金融工具池 → 纳入（可转债白名单）
+        1. 优先级最高：资产代码/主证券代码/资产名称/主证券名称命中金融工具池 → 纳入（高收益白名单）
         2. 账户包含"高收益" → 全部纳入
         3. 穿透高收益债券表中"类型"="高收益" → 纳入（通过ISIN码匹配，对所有债券生效）
         """
@@ -892,11 +892,11 @@ class Stage2RiskEngine:
 
         # ===== 准备匹配数据 =====
 
-        # 1. 获取金融工具池设置（可转债白名单，代码或简称命中即纳入）
+        # 1. 获取金融工具池设置（高收益白名单，代码或简称命中即纳入）
         df_tool_pool = self.cache.get('金融工具池设置')
         tool_pool_names, tool_pool_codes = build_financial_tool_pool_sets(df_tool_pool)
         logger.info(
-            f"    ✓ 金融工具池白名单（可转债代码/简称）: "
+            f"    ✓ 金融工具池白名单（高收益代码/简称）: "
             f"{len(tool_pool_codes)}/{len(tool_pool_names)} 个"
         )
 

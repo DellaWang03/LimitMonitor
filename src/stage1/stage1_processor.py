@@ -573,7 +573,7 @@ class Stage1Processor:
 
     def query_financial_tool_pool(self) -> pd.DataFrame:
         """
-        查询: 金融工具池设置（可转债白名单）
+        查询: 金融工具池设置（高收益白名单）
         数据源: 金融工具池设置.xlsx
         """
         return load_financial_tool_pool(
