@@ -64,9 +64,8 @@ def select_accounting_high_yield_capital_rows(
     else:
         df_src["高收益量化可转债"] = pd.NA
 
-    account_contains = df_src["账户"].astype(str).str.contains("高收益", na=False)
     has_convertible = df_src["高收益量化可转债"].notna()
-    return df_src.loc[account_contains | has_convertible, list(HIGH_YIELD_CAPITAL_COLUMNS)].drop_duplicates()
+    return df_src.loc[has_convertible, list(HIGH_YIELD_CAPITAL_COLUMNS)].drop_duplicates()
 
 
 def select_penetration_high_yield_capital_rows(

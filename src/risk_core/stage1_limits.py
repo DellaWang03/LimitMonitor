@@ -156,11 +156,6 @@ class Stage1LimitEngine:
             return mask
 
         merged_code_records = []
-        merged_accounts = (
-            merged['内部证券账户名称'].astype(str)
-            if '内部证券账户名称' in merged.columns
-            else pd.Series('', index=merged.index)
-        )
         for idx, row in merged.iterrows():
             row_codes = {
                 normalize_tool_pool_code(row.get(col))
@@ -172,7 +167,6 @@ class Stage1LimitEngine:
                     {
                         'code': code,
                         'is_high_yield': merged_flag.loc[idx] == '是',
-                        'is_account_high_yield': '高收益' in merged_accounts.loc[idx],
                     }
                 )
 
@@ -181,15 +175,10 @@ class Stage1LimitEngine:
 
         code_status = pd.DataFrame(merged_code_records)
         all_high_yield_by_code = code_status.groupby('code')['is_high_yield'].all()
-        has_non_account_reason_by_code = (
-            code_status[code_status['is_high_yield']]
-            .groupby('code')['is_account_high_yield']
-            .apply(lambda s: (~s).any())
-        )
+        # 高收益仅由工具池或穿透配置识别，不再区分账户来源。
         code_level_high_yield = {
-            code
-            for code, all_high_yield in all_high_yield_by_code.items()
-            if all_high_yield and has_non_account_reason_by_code.get(code, False)
+            code for code, all_high_yield in all_high_yield_by_code.items()
+            if all_high_yield
         }
         if not code_level_high_yield:
             return mask
@@ -204,15 +193,12 @@ class Stage1LimitEngine:
         return mask
 
     def _filter_non_high_yield_rows(self, df: pd.DataFrame) -> pd.DataFrame:
-        """普通信用债限额口径：排除账户、穿透配置、金融工具池识别出的高收益。"""
+        """普通信用债限额口径：排除穿透配置、金融工具池识别出的高收益。"""
         result = df.copy()
         high_yield_mask = pd.Series(False, index=result.index)
 
         if '是否属于高收益' in result.columns:
             high_yield_mask |= result['是否属于高收益'].astype(str).str.strip() == '是'
-
-        if '内部证券账户名称' in result.columns:
-            high_yield_mask |= result['内部证券账户名称'].astype(str).str.contains('高收益', na=False)
 
         penetration_codes = self._build_penetration_high_yield_codes()
         if penetration_codes:

@@ -284,9 +284,7 @@ def build_credit_risk_context(frames: Mapping[str, pd.DataFrame]) -> pd.DataFram
     )
 
     def is_high_yield(row):
-        if "高收益" in str(row.get("内部证券账户名称", "")):
-            return "是"
-        if row.get("类型") == "高收益":
+        if pd.notna(row.get("类型")) and row.get("类型") == "高收益":
             return "是"
         if row_in_financial_tool_pool(row, tool_pool_names, tool_pool_codes):
             return "是"

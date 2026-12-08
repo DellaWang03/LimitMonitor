@@ -3,6 +3,7 @@ from __future__ import annotations
 from dataclasses import replace
 
 import pandas as pd
+import pytest
 
 from src.pretrade.service_models import BondMaster, MasterResolution, MasterSource, PretradeLine
 from src.pretrade.trade_overlay import TradeOverlayBuilder
@@ -144,17 +145,24 @@ def test_rate_bond_skips_credit_dimensions_but_keeps_regulatory_position() -> No
     assert pd.isna(regulatory.iloc[0]["实际控制人名称_修正"])
 
 
-def test_full_price_cost_uses_both_existing_high_yield_source_routes() -> None:
+@pytest.mark.parametrize("in_tool_pool", [False, True])
+def test_full_price_cost_uses_configured_sources_not_account_name(in_tool_pool) -> None:
     line = PretradeLine(1, "900003.IB", "高收益测试账户", 10.0, 12.34)
     resolution = MasterResolution(MasterSource.WIND, _master(), None)
 
-    overlay = TradeOverlayBuilder().build(_overlay_input(), [line], {1: resolution})
+    inputs = _overlay_input()
+    if in_tool_pool:
+        frames = inputs.detached_frames()
+        frames["金融工具池设置"] = pd.DataFrame([{"代码": "900003"}])
+        inputs = make_kernel_input(frames)
+    overlay = TradeOverlayBuilder().build(inputs, [line], {1: resolution})
     accounting = select_accounting_high_yield_capital_rows(
         overlay.frames["债券持仓表_核算系统"], overlay.frames["金融工具池设置"]
     )
     penetration = overlay.frames["穿透高收益_投资本金规模"]
     actual = append_high_yield_capital_sources(accounting, penetration)
 
-    assert len(actual) == 2
-    assert actual["代码"].tolist() == ["900003", "900003.IB"]
-    assert actual["全价成本(元)"].sum() == 246_800.0
+    assert actual["代码"].tolist() == (
+        ["900003", "900003.IB"] if in_tool_pool else ["900003.IB"]
+    )
+    assert actual["全价成本(元)"].sum() == (246_800.0 if in_tool_pool else 123_400.0)

@@ -200,7 +200,7 @@ def test_credit_risk_context_freezes_high_yield_pool_controller_and_risk_fallbac
     pdt.assert_frame_equal(pure_result, result, check_exact=True)
 
     assert result["是否属于高收益"].to_dict() == {
-        "ACCOUNT.IB": "是",
+        "ACCOUNT.IB": "否",
         "PEN.IB": "是",
         "TOOL.IB": "是",
         "NORMAL.IB": "否",

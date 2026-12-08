@@ -66,11 +66,6 @@ def filter_non_high_yield_credit_rows(
     if "是否属于高收益" in result.columns:
         high_yield_mask |= result["是否属于高收益"].astype(str).str.strip() == "是"
 
-    if "内部证券账户名称" in result.columns:
-        high_yield_mask |= result["内部证券账户名称"].astype(str).str.contains(
-            "高收益", na=False
-        )
-
     penetration_codes = _build_penetration_high_yield_codes(penetrate_high_yield)
     if penetration_codes:
         for col in ("资产代码", "资产代码_标准", "主证券代码", "主证券代码_标准"):

@@ -366,7 +366,7 @@ def test_high_yield_capital_keeps_penetration_when_accounting_selects_no_rows(
     assert actual["高收益年度总投资本金(万)"].tolist() == [20.0]
 
 
-def test_high_yield_detail_freezes_three_paths_keep_last_and_strict_boundary(
+def test_high_yield_detail_uses_two_paths_ignores_account_and_keeps_strict_boundary(
     monkeypatch, stage2_processor, credit_row, business_date
 ):
     monkeypatch.setattr(stage2_module, "load_limit_config", lambda **kwargs: _high_yield_config())
@@ -418,7 +418,7 @@ def test_high_yield_detail_freezes_three_paths_keep_last_and_strict_boundary(
         }
     )
     result = stage2_processor.query_high_yield_detail().set_index("资产代码")
-    assert result.index.tolist() == ["TOOL.IB", "ACCOUNT.IB", "PEN.IB"]
+    assert result.index.tolist() == ["TOOL.IB", "PEN.IB"]
     assert result.loc["TOOL.IB", "高收益单债剩余额度(万)"] == 0.0
     assert result.loc["TOOL.IB", "高收益单债是否超限"] == "否"
 
@@ -455,7 +455,7 @@ def test_high_yield_capital_uses_full_price_cost_by_business_date(
                     },
                 ]
             ),
-            "金融工具池设置": pd.DataFrame(columns=["代码", "简称"]),
+            "金融工具池设置": pd.DataFrame([{"代码": "A"}, {"代码": "B"}]),
         }
     )
     zero = stage2_processor.query_high_yield_capital()

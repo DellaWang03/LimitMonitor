@@ -95,7 +95,7 @@ def test_specific_totals_exclude_high_yield_and_attention_pool_asymmetrically(
             "债券持仓明细表_信用债": rows,
             "债券持仓明细表_信用债_合并风险限额相关": merged,
             "穿透高收益债券": pd.DataFrame(columns=["债券代码", "类型"]),
-            "金融工具池设置": pd.DataFrame(columns=["代码", "简称"]),
+            "金融工具池设置": pd.DataFrame([{"代码": "HY"}]),
             "特定主体限额": pd.DataFrame(
                 [
                     {

@@ -356,9 +356,6 @@ def _filter_non_high_yield_credit_rows(df: pd.DataFrame) -> pd.DataFrame:
     result = df.copy()
     if "是否属于高收益" in result.columns:
         result = result[~result["是否属于高收益"].apply(_is_yes_flag)].copy()
-    if "内部证券账户名称" in result.columns:
-        account_text = result["内部证券账户名称"].astype(str)
-        result = result[~account_text.str.contains("高收益", na=False)].copy()
     return result
 
 
@@ -370,8 +367,6 @@ def _has_high_yield_indicator_rows(df: pd.DataFrame) -> bool:
     for flag_col in ["是否属于高收益", "是否高收益"]:
         if flag_col in df.columns:
             mask |= df[flag_col].apply(_is_yes_flag)
-    if "内部证券账户名称" in df.columns:
-        mask |= df["内部证券账户名称"].astype(str).str.contains("高收益", na=False)
     return bool(mask.any())
 
 

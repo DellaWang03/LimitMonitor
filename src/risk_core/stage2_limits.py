@@ -881,8 +881,7 @@ class Stage2RiskEngine:
 
         高收益识别规则：
         1. 优先级最高：资产代码/主证券代码/资产名称/主证券名称命中金融工具池 → 纳入（高收益白名单）
-        2. 账户包含"高收益" → 全部纳入
-        3. 穿透高收益债券表中"类型"="高收益" → 纳入（通过ISIN码匹配，对所有债券生效）
+        2. 穿透高收益债券表中"类型"="高收益" → 纳入（通过ISIN码匹配，对所有债券生效）
         """
         df_credit = self.cache.get('债券持仓明细表_信用债')
         if df_credit is None:
@@ -912,26 +911,17 @@ class Stage2RiskEngine:
         # 用于调试：记录每个规则匹配的数量
         match_stats = {
             'rule1_tool_pool': 0,  # 代码或简称在白名单
-            'rule2_account': 0,  # 账户包含"高收益"
-            'rule3_isin': 0   # ISIN码匹配穿透表
+            'rule2_isin': 0   # ISIN码匹配穿透表
         }
 
         def is_high_yield(row):
-            account = str(row.get('内部证券账户名称', ''))
-
             # 规则1（优先级最高）：代码或简称在金融工具池白名单中
             # 对应 PBI M-code: if [高收益量化可转债] <> null then "是"
             if row_in_financial_tool_pool(row, tool_pool_names, tool_pool_codes):
                 match_stats['rule1_tool_pool'] += 1
                 return '是'
 
-            # 规则2：账户名称包含"高收益"
-            # 对应 PBI M-code: else if Text.Contains([内部证券账户名称], "高收益") then "是"
-            if '高收益' in account:
-                match_stats['rule2_account'] += 1
-                return '是'
-
-            # 规则3：穿透高收益债券表中"类型"="高收益"
+            # 规则2：穿透高收益债券表中"类型"="高收益"
             # 对应 PBI M-code: else if [穿透债券类型] = "高收益" then "是"
             # 严格过滤 NaN ISIN，对齐 M 代码 NestedJoin 语义（NaN 不匹配任何行）
             raw_isin = row.get('ISIN码')
@@ -939,7 +929,7 @@ class Stage2RiskEngine:
                 isin = str(raw_isin).strip()
                 if isin and isin.lower() not in ('nan', 'none', 'nat'):
                     if penetrate_isin_dict.get(isin) == '高收益':
-                        match_stats['rule3_isin'] += 1
+                        match_stats['rule2_isin'] += 1
                         return '是'
 
             # 所有条件不满足，返回"否"
@@ -951,8 +941,7 @@ class Stage2RiskEngine:
         high_yield_count = (df['是否高收益'] == '是').sum()
         logger.info(f"    ✓ 识别为高收益的债券: {high_yield_count} 条")
         logger.info(f"      规则1-金融工具池代码/简称匹配: {match_stats['rule1_tool_pool']} 条")
-        logger.info(f"      规则2-账户高收益: {match_stats['rule2_account']} 条")
-        logger.info(f"      规则3-ISIN穿透表: {match_stats['rule3_isin']} 条")
+        logger.info(f"      规则2-ISIN穿透表: {match_stats['rule2_isin']} 条")
 
         # 筛选高收益债券
         df = df[df['是否高收益'] == '是'].copy()
@@ -1072,7 +1061,7 @@ class Stage2RiskEngine:
         """
         限额明细_高收益_投资本金规模
         M 代码: 阶段2_query.md 第573-609行
-        源 = 债券持仓表_核算系统，按代码或简称匹配金融工具池设置，筛选（账户含"高收益" or 可转债），
+        源 = 债券持仓表_核算系统，按代码或简称匹配金融工具池设置，仅保留命中工具池的记录，
         选列后与 穿透高收益_投资本金规模 追加合并。
         """
         df_src = self.cache.get('债券持仓表_核算系统')
