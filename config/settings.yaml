@@ -38,7 +38,7 @@ data_sources:
         # 风控部债券池.accdb：统一走 file_subpaths（公盘 …/投资条线/债券池列表/）。
         # macOS 上由 AccessDatabaseReader 从公盘 accdb mdb-export 到 data_config_source 再读 CSV，勿再 override 到本机副本。
         净资产.xlsx: "/Volumes/sjz-share/共享数据（财务、部门）_紫琪维护/部门数据/4.净资产/净资产.xlsx"
-    # windows：生产运行使用 UNC 公共网盘路径；由 start_web.bat / run_daily.bat 自动启用。
+    # windows：默认使用 UNC 公共网盘，个别文件使用本地覆盖路径；由 start_web.bat / run_daily.bat 自动启用。
     windows:
       data_dir: '\\192.168.136.150\sjz-share\PBI'
       data_config_source: '\\192.168.136.150\sjz-share\PBI\限额\限额监控'
@@ -54,6 +54,7 @@ data_sources:
         标准日期表.xlsx: '日期表'
         风控部债券池.accdb: '投资条线\债券池列表'
       path_overrides:
+        限额配置_当前.xlsx: 'C:\Users\公用2\Nutstore\1\运营部\数据共享底稿\限额（仅固收部风控岗人员使用，禁止对外）\限额配置_当前.xlsx'
         净资产.xlsx: '\\192.168.136.150\sjz-share\共享数据（财务、部门）_紫琪维护\部门数据\4.净资产\净资产.xlsx'
   
   # Excel 文件路径
