@@ -1535,9 +1535,11 @@ class Stage1LimitEngine:
             )
             df = df.rename(columns={'指标名称': '特定实控人限额名称'})
 
-        # 筛选：至少有一个特定限额
-        df = df[(df.get('特定实控人限额名称', pd.Series()).notna()) |
-                (df.get('特定主体限额名称', pd.Series()).notna())]
+        # 筛选：至少有一个特定限额；缺失的维度视为未命中，保持持仓行索引一致。
+        specific_limit_names = df.reindex(
+            columns=['特定实控人限额名称', '特定主体限额名称']
+        )
+        df = df[specific_limit_names.notna().any(axis=1)]
 
         # 综合判断是否超限
         df['是否超限'] = df.apply(
