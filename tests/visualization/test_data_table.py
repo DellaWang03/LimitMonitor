@@ -80,3 +80,34 @@ def test_high_risk_status_text_survives_icon_removal(dtype) -> None:
 
     table = pd.DataFrame({"状态": pd.Series(["⚠️ 超限", "✅ 正常"], dtype=dtype)})
     assert _plain_status(table)["状态"].tolist() == ["超限", "正常"]
+
+
+def test_high_risk_status_accepts_empty_detail() -> None:
+    from src.visualization.pages.page5_high_risk import _plain_status
+
+    table = pd.DataFrame({"状态": pd.Series([], dtype="int64")})
+    assert _plain_status(table).empty
+
+
+def test_high_risk_limit_reads_archived_column() -> None:
+    from src.visualization.display_builders import build_page5_high_risk_views
+
+    def summary(kind):
+        return pd.DataFrame({"指标值": [0.1], f"{kind}集中度": [0.07], f"{kind}总持仓_PR": [7.0],
+                             f"{kind}总持仓剩余额度(万)": [3.0]})
+
+    class Loader:
+        def load_stage2_high_risk_province(self): return summary("高风险省份")
+        def load_stage2_high_risk_industry(self): return summary("高风险行业")
+        def load_stage2_high_risk_province_detail(self):
+            return pd.DataFrame({"省份名称": ["甲省"], "高风险省份总持仓_PR": [7.0]})
+        def load_stage2_high_risk_industry_detail(self):
+            return pd.DataFrame({"行业名称": ["甲行业"], "高风险行业总持仓_PR": [7.0]})
+        def load_stage2_credit_2(self):
+            return pd.DataFrame({
+                "资产代码": ["1.IB"], "省份": ["甲省"], "省份类别": ["高风险省份"], "高风险省份是否超限": ["否"],
+                "wind行业": ["甲行业"], "行业类别": ["高风险行业"], "高风险行业是否超限": ["否"],
+            })
+
+    kpis = build_page5_high_risk_views(Loader(), {})["kpis"]
+    assert [kpis[key]["limit"] for key in ("tab1_province", "tab2_industry")] == [0.1, 0.1]

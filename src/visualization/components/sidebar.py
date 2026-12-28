@@ -146,7 +146,8 @@ def render_sidebar(current_page=None) -> tuple[str, Optional[date]]:
         ]
         icons = dict(pages)
 
-        # 当前页面写入网址，刷新或从门户链接进入时回到同一页面
+        # 在门户中或通过页面链接打开时，把当前页面写入网址，刷新后回到同一页面。
+        # 单独打开时不写：Streamlit 不响应浏览器后退，写了会出现网址变、页面不变。
         if "page_nav" not in st.session_state:
             requested = st.query_params.get("page")
             st.session_state.page_nav = requested if requested in icons else pages[0][0]
@@ -158,7 +159,8 @@ def render_sidebar(current_page=None) -> tuple[str, Optional[date]]:
             key="page_nav",
             label_visibility="collapsed",
         )
-        if st.query_params.get("page") != selected_page:
+        linked = "portal" in st.query_params or "page" in st.query_params
+        if linked and st.query_params.get("page") != selected_page:
             st.query_params["page"] = selected_page
         
     return selected_page, target_date

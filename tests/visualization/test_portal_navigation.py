@@ -45,10 +45,18 @@ def test_unknown_page_in_url_falls_back_to_first_page(dates_ready) -> None:
     assert app.query_params["page"] == ["单一信用限额"]
 
 
-def test_click_updates_url(dates_ready) -> None:
-    app = AppTest.from_function(_script).run()
+def test_click_updates_url_in_portal(dates_ready) -> None:
+    app = AppTest.from_function(_script)
+    app.query_params["portal"] = "1"
+    app.run()
     _nav(app).set_value("地域类明细").run()
     assert app.query_params["page"] == ["地域类明细"]
+
+
+def test_url_is_untouched_when_opened_directly(dates_ready) -> None:
+    app = AppTest.from_function(_script).run()
+    _nav(app).set_value("地域类明细").run()
+    assert "page" not in app.query_params
 
 
 def test_navigation_survives_database_failure(monkeypatch) -> None:

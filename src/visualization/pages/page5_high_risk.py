@@ -17,7 +17,7 @@ from src.visualization.display_builders import build_page5_high_risk_views
 
 def _plain_status(table):
     """去掉状态文字前的表情符号；超限由文字和行底色共同表示。"""
-    if table is None or "状态" not in table.columns:
+    if table is None or table.empty or "状态" not in table.columns:
         return table
     return table.assign(状态=table["状态"].str.split().str[-1])
 
