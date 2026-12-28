@@ -19,7 +19,7 @@ def highlight_overlimit_rows(row, highlight_column='是否超限'):
         list: 样式列表
     """
     if highlight_column in row.index and row[highlight_column] == '是':
-        return ['background-color: #fef2f2; color: #991b1b; font-weight: 600'] * len(row)
+        return ['background-color: #fef2f2; color: #991b1b'] * len(row)
     return [''] * len(row)
 
 
@@ -44,6 +44,30 @@ def format_number(val, is_percentage=False):
             # 普通数值：统一保留2位小数
             return f"{val:,.2f}"
     return str(val)
+
+
+# Styler 逐格生成样式；超过该规模时放弃行底色，优先保证打开速度
+MAX_HIGHLIGHT_CELLS = 100_000
+
+
+def supports_deferred_download() -> bool:
+    """Streamlit 1.52 起 download_button 可在点击时才生成文件。"""
+    major, minor = (int(part) for part in st.__version__.split('.')[:2])
+    return (major, minor) >= (1, 52)
+
+
+def build_excel(df: pd.DataFrame) -> bytes:
+    """按传入的列顺序生成 Excel。"""
+    output = BytesIO()
+    with pd.ExcelWriter(output, engine='openpyxl') as writer:
+        df.to_excel(writer, index=False, sheet_name='数据')
+    return output.getvalue()
+
+
+def lead_column_order(columns, lead_columns) -> list:
+    """把关键列提前，其余列保持原有顺序。"""
+    lead = [col for col in lead_columns if col in columns]
+    return lead + [col for col in columns if col not in lead]
 
 
 INTEGER_COLUMNS = {
@@ -126,7 +150,10 @@ def render_data_table(
     enable_export: bool = True,
     export_key: str = None,
     add_total_row: bool = False,
-    total_columns: list = None
+    total_columns: list = None,
+    lead_columns: list = None,
+    pinned_columns: tuple = (),
+    highlight_rows: bool = False,
 ):
     """
     渲染数据表格（带超限高亮和导出功能）
@@ -140,6 +167,9 @@ def render_data_table(
         enable_export: 是否显示导出按钮
         add_total_row: 是否添加总计行
         total_columns: 需要计算总计的列名列表
+        lead_columns: 页面上提前显示的列；只影响显示，导出仍按 df 的列顺序
+        pinned_columns: 横向滚动时固定在左侧的列
+        highlight_rows: 是否给超限行加底色
     """
     if title:
         st.markdown(f"#### {title}")
@@ -147,7 +177,7 @@ def render_data_table(
     if len(df) == 0:
         st.markdown("""
         <div style="background: #fefce8; border: 1px solid #fde047; border-radius: 8px; padding: 16px; text-align: center;">
-            <span style="color: #854d0e;">📭 没有符合条件的数据</span>
+            <span style="color: #854d0e;">没有符合条件的数据</span>
         </div>
         """, unsafe_allow_html=True)
         return
@@ -170,12 +200,9 @@ def render_data_table(
     for col in display_df.columns:
         if pd.api.types.is_numeric_dtype(display_df[col].dtype):
             if _is_percentage_column(col):
-                # 0-1 的小数转为 0-100，便于 column_config 用 "%.2f%%" 显示且排序仍按数值
-                def scale_pct(x):
-                    if pd.isna(x):
-                        return x
-                    return x * 100 if abs(x) <= 1 else x
-                display_df[col] = display_df[col].apply(scale_pct)
+                # 比例列一律为小数口径（1.05 即 105%），统一转为 0-100 供 "%.2f%%" 显示。
+                # 不能按数值大小猜单位：超过 100% 的比例会被误显示为 1.05%。
+                display_df[col] = display_df[col] * 100
         # 非数值列：清理 nan 等，保持原类型供展示
         elif not pd.api.types.is_datetime64_any_dtype(display_df[col].dtype):
             display_df[col] = display_df[col].astype(str).replace('nan', '').replace('NaT', '').replace('None', '')
@@ -237,36 +264,37 @@ def render_data_table(
                     normal_count = total_rows - overlimit_count
                     
                     st.markdown(f"""
-                    <div style="display: flex; gap: 16px; align-items: center;">
+                    <div style="display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; white-space: nowrap;">
                         <span style="background: #f1f5f9; padding: 6px 12px; border-radius: 6px; font-size: 0.8rem;">
-                            📊 共 <strong>{total_rows}</strong> 条
+                            共 <strong>{total_rows}</strong> 条
                         </span>
                         <span style="background: #dcfce7; color: #166534; padding: 6px 12px; border-radius: 6px; font-size: 0.8rem;">
-                            ✓ 正常 <strong>{normal_count}</strong>
+                            正常 <strong>{normal_count}</strong>
                         </span>
                         <span style="background: #fee2e2; color: #991b1b; padding: 6px 12px; border-radius: 6px; font-size: 0.8rem;">
-                            ⚠ 超限 <strong>{overlimit_count}</strong>
+                            超限 <strong>{overlimit_count}</strong>
                         </span>
                     </div>
                     """, unsafe_allow_html=True)
                 else:
                     st.markdown(f"""
                     <div style="background: #f1f5f9; padding: 6px 12px; border-radius: 6px; font-size: 0.8rem; display: inline-block;">
-                        📊 共 <strong>{total_rows}</strong> 条记录
+                        共 <strong>{total_rows}</strong> 条记录
                     </div>
                     """, unsafe_allow_html=True)
         
         with col3:
             if enable_export:
-                # Excel导出（导出包含总计行的数据）
-                output = BytesIO()
-                with pd.ExcelWriter(output, engine='openpyxl') as writer:
-                    display_df.to_excel(writer, index=False, sheet_name='数据')
-                excel_data = output.getvalue()
-                
+                # 导出包含总计行；新版 Streamlit 点击时才生成，避免每次刷新都写一遍 Excel
+                export_df = display_df
                 st.download_button(
-                    label="📥 导出",
-                    data=excel_data,
+                    label="导出 Excel",
+                    icon=":material/download:",
+                    data=(
+                        (lambda: build_excel(export_df))
+                        if supports_deferred_download()
+                        else build_excel(export_df)
+                    ),
                     file_name=f"{title or '数据'}_{pd.Timestamp.now().strftime('%Y%m%d_%H%M%S')}.xlsx",
                     mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
                     key=export_key or f"export_{id(df)}"
@@ -275,13 +303,31 @@ def render_data_table(
     # 添加间距
     st.markdown("<div style='height: 8px;'></div>", unsafe_allow_html=True)
     
+    for col in pinned_columns:
+        if col in column_config:
+            column_config[col] = {**column_config[col], "pinned": True}
+
+    table_data = display_df
+    if (
+        highlight_rows
+        and highlight_column in display_df.columns
+        and display_df.size <= MAX_HIGHLIGHT_CELLS
+    ):
+        table_data = display_df.style.apply(
+            highlight_overlimit_rows, axis=1, highlight_column=highlight_column
+        )
+
     # 显示表格（column_config 仅控制显示格式，列仍为数值/日期类型，列头排序正确）
     st.dataframe(
-        display_df,
+        table_data,
         width='stretch',
         height=height,
         hide_index=True,
-        column_config=column_config
+        column_config=column_config,
+        column_order=(
+            lead_column_order(list(display_df.columns), lead_columns)
+            if lead_columns else None
+        ),
     )
 
 

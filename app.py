@@ -35,7 +35,7 @@ st.set_page_config(
     page_title="限额监控系统",
     page_icon="💼",
     layout="wide",
-    initial_sidebar_state="expanded"
+    initial_sidebar_state="auto"  # 窄屏默认收起，避免盖住内容
 )
 
 # 应用自定义样式

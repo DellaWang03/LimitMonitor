@@ -1,9 +1,12 @@
 """
 左侧导航栏组件 - 现代金融看板风格
 """
+import logging
 import streamlit as st
 from datetime import date
 from typing import Optional
+
+logger = logging.getLogger(__name__)
 
 SIDEBAR_BADGE_BG = "rgba(59, 130, 246, 0.14)"
 SIDEBAR_BADGE_BORDER = "rgba(96, 165, 250, 0.22)"
@@ -23,19 +26,18 @@ def render_sidebar(current_page=None) -> tuple[str, Optional[date]]:
     from src.visualization.data_loader import DataLoader as DL
 
     with st.sidebar:
-        # Logo和标题 - 现代简洁风格
-        st.markdown("""
-        <div style="padding: 1rem 0 1.5rem 0;">
-            <h1 style="font-size: 1.5rem; font-weight: 700; color: #f8fafc; margin: 0; display: flex; align-items: center; gap: 10px;">
-                <span style="font-size: 1.75rem;">📊</span> 限额监控
-            </h1>
-            <p style="font-size: 0.75rem; color: #cbd5e1; margin: 0.5rem 0 0 0;">
-                Risk Limit Monitoring System
-            </p>
-        </div>
-        """, unsafe_allow_html=True)
-        
-        st.markdown("---")
+        # 门户顶栏已显示项目名，嵌入时不再重复大标题；单独打开时照常显示
+        if st.query_params.get("portal") != "1":
+            st.markdown("""
+            <div style="padding: 0 0 0.5rem 0;">
+                <h1 style="font-size: 1.5rem; font-weight: 700; color: #f8fafc; margin: 0; padding: 0;">限额监控</h1>
+                <p style="font-size: 0.75rem; color: #cbd5e1; margin: 0.5rem 0 0 0;">
+                    Risk Limit Monitoring System
+                </p>
+            </div>
+            """, unsafe_allow_html=True)
+
+            st.markdown("---")
         
         # ========== 日期选择器 ==========
         st.markdown("""
@@ -44,32 +46,43 @@ def render_sidebar(current_page=None) -> tuple[str, Optional[date]]:
         </p>
         """, unsafe_allow_html=True)
         
-        current_archive_date = DL.get_current_archive_date()
-        current_data_date = DL.get_current_data_date()
-        available_date_options = DL.get_available_date_options()
+        # 日期读取失败时仍渲染功能导航，数据区由 app.py 给出统一的不可用提示
+        dates_available = True
+        current_archive_date = current_data_date = None
+        available_date_options = []
+        try:
+            current_archive_date = DL.get_current_archive_date()
+            current_data_date = DL.get_current_data_date()
+            available_date_options = DL.get_available_date_options()
+        except Exception:
+            logger.exception("归档日期读取失败")
+            dates_available = False
         available_dates = [data_date for data_date, _ in available_date_options]
         archive_dates_by_data = {
             data_date: archive_date
             for data_date, archive_date in available_date_options
         }
 
-        if "date_mode" not in st.session_state:
-            st.session_state.date_mode = (
-                "最新数据" if current_archive_date is not None else "历史数据"
+        if dates_available:
+            if "date_mode" not in st.session_state:
+                st.session_state.date_mode = (
+                    "最新数据" if current_archive_date is not None else "历史数据"
+                )
+
+            # 日期模式选择
+            date_mode = st.radio(
+                "数据源",
+                options=["最新数据", "历史数据"],
+                key="date_mode",
+                label_visibility="collapsed",
+                horizontal=True
             )
 
-        # 日期模式选择
-        date_mode = st.radio(
-            "数据源",
-            options=["最新数据", "历史数据"],
-            key="date_mode",
-            label_visibility="collapsed",
-            horizontal=True
-        )
-        
         target_date = None
         
-        if date_mode == "历史数据":
+        if not dates_available:
+            st.caption("暂时无法读取数据日期")
+        elif date_mode == "历史数据":
             def _format_data_option(d):
                 archive_date = archive_dates_by_data.get(d)
                 if archive_date:
@@ -91,7 +104,7 @@ def render_sidebar(current_page=None) -> tuple[str, Optional[date]]:
                     date_label += f" · 归档: {archive_date_str}"
                 st.markdown(f"""
                 <div style="background: {SIDEBAR_BADGE_BG}; border: 1px solid {SIDEBAR_BADGE_BORDER}; border-radius: 8px; padding: 8px 12px; margin-top: 8px;">
-                    <span style="color: {SIDEBAR_BADGE_TEXT}; font-size: 0.8rem;">📅 {date_label}</span>
+                    <span style="color: {SIDEBAR_BADGE_TEXT}; font-size: 0.8rem;">{date_label}</span>
                 </div>
                 """, unsafe_allow_html=True)
             else:
@@ -105,7 +118,7 @@ def render_sidebar(current_page=None) -> tuple[str, Optional[date]]:
                     date_label = f"数据: {current_data_date} · {date_label}"
                 st.markdown(f"""
                 <div style="background: {SIDEBAR_BADGE_BG}; border: 1px solid {SIDEBAR_BADGE_BORDER}; border-radius: 8px; padding: 8px 12px; margin-top: 8px;">
-                    <span style="color: {SIDEBAR_BADGE_TEXT}; font-size: 0.8rem;">📅 {date_label}</span>
+                    <span style="color: {SIDEBAR_BADGE_TEXT}; font-size: 0.8rem;">{date_label}</span>
                 </div>
                 """, unsafe_allow_html=True)
         
@@ -118,29 +131,35 @@ def render_sidebar(current_page=None) -> tuple[str, Optional[date]]:
         </p>
         """, unsafe_allow_html=True)
         
+        # 图标取自 Streamlit 自带的 Material Symbols，离线可用
         pages = [
-            ("单一信用限额", "📋"),
-            ("特定信用限额", "📌"),
-            ("分类信用限额", "📑"),
-            ("专业担保明细", "🏢"),
-            ("高风险类明细", "⚠️"),
-            ("地域类明细", "🗺️"),
-            ("高收益明细", "💰"),
-            ("科创资产监控", "🔬"),
-            ("单券可购额度查询", "🔍"),
-            ("债券组合超限试算", "🧺"),
+            ("单一信用限额", "description"),
+            ("特定信用限额", "push_pin"),
+            ("分类信用限额", "category"),
+            ("专业担保明细", "apartment"),
+            ("高风险类明细", "warning"),
+            ("地域类明细", "map"),
+            ("高收益明细", "savings"),
+            ("科创资产监控", "science"),
+            ("单券可购额度查询", "search"),
+            ("债券组合超限试算", "shopping_basket"),
         ]
-        
-        # 使用radio按钮组
-        page_names = [f"{emoji} {name}" for name, emoji in pages]
-        selected = st.radio(
+        icons = dict(pages)
+
+        # 当前页面写入网址，刷新或从门户链接进入时回到同一页面
+        if "page_nav" not in st.session_state:
+            requested = st.query_params.get("page")
+            st.session_state.page_nav = requested if requested in icons else pages[0][0]
+
+        selected_page = st.radio(
             "选择页面",
-            page_names,
+            list(icons),
+            format_func=lambda name: f":material/{icons[name]}: {name}",
+            key="page_nav",
             label_visibility="collapsed",
         )
-        
-        # 提取页面名称（去掉emoji）
-        selected_page = selected.split(" ", 1)[1]
+        if st.query_params.get("page") != selected_page:
+            st.query_params["page"] = selected_page
         
     return selected_page, target_date
 
