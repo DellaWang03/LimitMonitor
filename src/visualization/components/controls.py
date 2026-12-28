@@ -141,9 +141,9 @@ def render_kpi_cards(
     with col1:
         st.markdown(
             f"""
-        <div style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 20px;">
+        <div style="background: linear-gradient(135deg, #dbeafe, #eff6ff 70%); border: 1px solid #bfdbfe; border-radius: 12px; padding: 20px;">
             <p style="font-size: 0.7rem; color: #64748b; text-transform: uppercase; letter-spacing: 0.5px; margin: 0 0 8px 0;">总监控对象数</p>
-            <p style="font-size: 1.75rem; font-weight: 700; color: #1e293b; margin: 0;">{total_count:,}</p>
+            <p style="font-size: 1.75rem; font-weight: 700; color: #1d4ed8; margin: 0;">{total_count:,}</p>
             <p style="font-size: 0.75rem; color: #64748b; margin: 4px 0 0 0;">个</p>
         </div>
         """,
@@ -168,7 +168,7 @@ def render_kpi_cards(
     with col3:
         st.markdown(
             f"""
-        <div style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 20px;">
+        <div style="background: linear-gradient(135deg, #f0fdf4, #ffffff 60%); border: 1px solid #bbf7d0; border-radius: 12px; padding: 20px;">
             <p style="font-size: 0.7rem; color: #64748b; text-transform: uppercase; letter-spacing: 0.5px; margin: 0 0 8px 0;">正常对象</p>
             <p style="font-size: 1.75rem; font-weight: 700; color: #15803d; margin: 0;">{normal_count:,}</p>
             <p style="font-size: 0.75rem; color: #64748b; margin: 4px 0 0 0;">个</p>
@@ -180,7 +180,7 @@ def render_kpi_cards(
     with col4:
         st.markdown(
             f"""
-        <div style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 20px;">
+        <div style="background: linear-gradient(135deg, #f5f3ff, #ffffff 60%); border: 1px solid #ddd6fe; border-radius: 12px; padding: 20px;">
             <p style="font-size: 0.7rem; color: #64748b; text-transform: uppercase; letter-spacing: 0.5px; margin: 0 0 8px 0;">总持仓</p>
             <p style="font-size: 1.75rem; font-weight: 700; color: #1e293b; margin: 0;">{total_position / 10000:,.1f}</p>
             <p style="font-size: 0.75rem; color: #64748b; margin: 4px 0 0 0;">亿元</p>

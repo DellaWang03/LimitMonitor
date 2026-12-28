@@ -137,7 +137,7 @@ section[data-testid="stSidebar"] .st-key-page_nav label > div:first-child {
     display: none;
 }
 
-section[data-testid="stSidebar"] .st-key-page_nav label [data-testid="stIconMaterial"] {
+section[data-testid="stSidebar"] .st-key-page_nav label span[role="img"] {
     margin-right: 8px;
     font-size: 1.25rem;
     color: #94a3b8 !important;
@@ -151,6 +151,18 @@ section[data-testid="stSidebar"] .st-key-page_nav label:has(input:checked) * {
     color: #ffffff !important;
     font-weight: 600;
 }
+
+/* 每个页面一种图标颜色，便于快速辨认；红色留给超限 */
+section[data-testid="stSidebar"] .st-key-page_nav [role="radiogroup"] label:nth-of-type(1) span[role="img"] { color: #60a5fa !important; }
+section[data-testid="stSidebar"] .st-key-page_nav [role="radiogroup"] label:nth-of-type(2) span[role="img"] { color: #fb923c !important; }
+section[data-testid="stSidebar"] .st-key-page_nav [role="radiogroup"] label:nth-of-type(3) span[role="img"] { color: #2dd4bf !important; }
+section[data-testid="stSidebar"] .st-key-page_nav [role="radiogroup"] label:nth-of-type(4) span[role="img"] { color: #c4b5fd !important; }
+section[data-testid="stSidebar"] .st-key-page_nav [role="radiogroup"] label:nth-of-type(5) span[role="img"] { color: #fbbf24 !important; }
+section[data-testid="stSidebar"] .st-key-page_nav [role="radiogroup"] label:nth-of-type(6) span[role="img"] { color: #4ade80 !important; }
+section[data-testid="stSidebar"] .st-key-page_nav [role="radiogroup"] label:nth-of-type(7) span[role="img"] { color: #f0abfc !important; }
+section[data-testid="stSidebar"] .st-key-page_nav [role="radiogroup"] label:nth-of-type(8) span[role="img"] { color: #38bdf8 !important; }
+section[data-testid="stSidebar"] .st-key-page_nav [role="radiogroup"] label:nth-of-type(9) span[role="img"] { color: #a5b4fc !important; }
+section[data-testid="stSidebar"] .st-key-page_nav [role="radiogroup"] label:nth-of-type(10) span[role="img"] { color: #5eead4 !important; }
 
 section[data-testid="stSidebar"] .st-key-page_nav label:has(input:focus-visible) {
     outline: 2px solid #93c5fd;
@@ -293,9 +305,9 @@ div[data-testid="stMetric"] [data-testid="stMetricDelta"] {
 
 /* ====== 下载按钮 ====== */
 .stDownloadButton > button {
-    background: #ffffff;
-    color: #334155;
-    border: 1px solid #cbd5e1;
+    background: #eff6ff;
+    color: #1d4ed8;
+    border: 1px solid #bfdbfe;
     border-radius: 8px;
     padding: 0.4rem 0.9rem;
     font-size: 0.8rem;
@@ -303,9 +315,9 @@ div[data-testid="stMetric"] [data-testid="stMetricDelta"] {
 }
 
 .stDownloadButton > button:hover {
-    background: #f1f5f9;
-    border-color: #94a3b8;
-    color: #0f172a;
+    background: #dbeafe;
+    border-color: #93c5fd;
+    color: #1e40af;
 }
 
 /* ====== 分隔线 ====== */
