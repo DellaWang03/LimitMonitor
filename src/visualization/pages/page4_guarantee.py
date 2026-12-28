@@ -3,23 +3,19 @@
 """
 import pandas as pd
 import streamlit as st
+from src.visualization.components.controls import (
+    render_metric_card,
+    render_page_header,
+    render_vertical_space,
+)
 from src.visualization.components.tables import render_data_table
 from src.visualization.display_builders import build_page4_guarantee_views
 
 
 def render(filters: dict, data_loader):
     """渲染专业担保明细页面"""
-    # 页面标题
-    st.markdown("""
-    <div style="margin-bottom: 24px;">
-        <h1 style="font-size: 1.75rem; font-weight: 700; color: #0f172a; margin: 0;">
-            🏢 专业担保明细
-        </h1>
-        <p style="font-size: 0.875rem; color: #64748b; margin: 8px 0 0 0;">
-            授信担保公司的规模限额与持仓监控
-        </p>
-    </div>
-    """, unsafe_allow_html=True)
+    render_page_header("专业担保明细", "授信担保公司的规模限额与持仓监控")
+    render_vertical_space(8)
     
     with st.spinner("加载数据中..."):
         views = build_page4_guarantee_views(data_loader)
@@ -35,51 +31,27 @@ def render(filters: dict, data_loader):
     col1, col2, col3, col4 = st.columns(4)
     
     with col1:
-        st.markdown(f"""
-        <div style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 20px;">
-            <p style="font-size: 0.7rem; color: #64748b; text-transform: uppercase; letter-spacing: 0.5px; margin: 0 0 8px 0;">担保公司</p>
-            <p style="font-size: 1.75rem; font-weight: 700; color: #1e293b; margin: 0;">{total_companies}</p>
-            <p style="font-size: 0.75rem; color: #94a3b8; margin: 4px 0 0 0;">家</p>
-        </div>
-        """, unsafe_allow_html=True)
+        render_metric_card("担保公司", f"{total_companies}", "家", "accent")
     
     with col2:
-        st.markdown(f"""
-        <div style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 20px;">
-            <p style="font-size: 0.7rem; color: #64748b; text-transform: uppercase; letter-spacing: 0.5px; margin: 0 0 8px 0;">总担保持仓</p>
-            <p style="font-size: 1.75rem; font-weight: 700; color: #3b82f6; margin: 0;">{total_position/10000:,.2f}</p>
-            <p style="font-size: 0.75rem; color: #94a3b8; margin: 4px 0 0 0;">亿元</p>
-        </div>
-        """, unsafe_allow_html=True)
+        render_metric_card("总担保持仓", f"{total_position/10000:,.2f}", "亿元", "violet")
     
     with col3:
-        st.markdown(f"""
-        <div style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 20px;">
-            <p style="font-size: 0.7rem; color: #64748b; text-transform: uppercase; letter-spacing: 0.5px; margin: 0 0 8px 0;">总限额</p>
-            <p style="font-size: 1.75rem; font-weight: 700; color: #1e293b; margin: 0;">{total_limit/10000:,.2f}</p>
-            <p style="font-size: 0.75rem; color: #94a3b8; margin: 4px 0 0 0;">亿元</p>
-        </div>
-        """, unsafe_allow_html=True)
+        render_metric_card("总限额", f"{total_limit/10000:,.2f}", "亿元", "neutral")
     
     with col4:
         thresholds = data_loader.load_alert_thresholds()
         _warn = thresholds['warning'] * 100
         _over = thresholds['overlimit'] * 100
-        usage_color = "#22c55e" if usage_rate < _warn else ("#eab308" if usage_rate < _over else "#ef4444")
-        st.markdown(f"""
-        <div style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 20px;">
-            <p style="font-size: 0.7rem; color: #64748b; text-transform: uppercase; letter-spacing: 0.5px; margin: 0 0 8px 0;">使用率</p>
-            <p style="font-size: 1.75rem; font-weight: 700; color: {usage_color}; margin: 0;">{usage_rate:.1f}%</p>
-            <p style="font-size: 0.75rem; color: #94a3b8; margin: 4px 0 0 0;">{'正常' if usage_rate < _warn else ('警戒' if usage_rate < _over else '超限')}</p>
-        </div>
-        """, unsafe_allow_html=True)
+        usage_tone = "success" if usage_rate < _warn else ("warning" if usage_rate < _over else "danger")
+        render_metric_card("使用率", f"{usage_rate:.1f}%", '正常' if usage_rate < _warn else ('警戒' if usage_rate < _over else '超限'), usage_tone)
     
-    st.markdown("<div style='height: 24px;'></div>", unsafe_allow_html=True)
+    render_vertical_space(24)
     
     # 搜索框
     search_keyword = st.text_input(
         "搜索", 
-        placeholder="🔍 输入担保公司名称...",
+        placeholder="输入担保公司名称...",
         key="guarantee_search",
         label_visibility="collapsed"
     )
@@ -100,7 +72,7 @@ def render(filters: dict, data_loader):
             display_df['授信担保公司名称'].astype(str).str.contains(search_keyword, na=False, case=False)
         ]
     
-    st.markdown("<div style='height: 8px;'></div>", unsafe_allow_html=True)
+    render_vertical_space(8)
     
     # 渲染表格
     render_data_table(
@@ -109,5 +81,8 @@ def render(filters: dict, data_loader):
         height=500,
         show_summary=True,
         enable_export=True,
-        export_key="export_page4_guarantee"
+        export_key="export_page4_guarantee",
+        lead_columns=['授信担保公司名称', '单一担保人是否超限', '单一担保公司规模限额', '单一担保人总持仓_PR', '单一担保公司规模剩余额度(万)'],
+        pinned_columns=('授信担保公司名称',),
+        highlight_rows=True,
     )

@@ -33,7 +33,7 @@ logger = logging.getLogger(__name__)
 # 页面配置
 st.set_page_config(
     page_title="限额监控系统",
-    page_icon="💼",
+    page_icon=":material/shield:",
     layout="wide",
     initial_sidebar_state="auto"  # 窄屏默认收起，避免盖住内容
 )

@@ -3,6 +3,11 @@
 """
 import streamlit as st
 import pandas as pd
+from src.visualization.components.controls import (
+    render_metric_card,
+    render_page_header,
+    render_vertical_space,
+)
 from src.visualization.components.tables import render_data_table
 from src.visualization.display_builders import project_page9_full_regulatory_main_table
 
@@ -17,44 +22,17 @@ def _render_kpi_cards(df: pd.DataFrame):
     col1, col2, col3, col4 = st.columns(4)
 
     with col1:
-        st.markdown(f"""
-        <div style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 20px;">
-            <p style="font-size: 0.7rem; color: #64748b; text-transform: uppercase; letter-spacing: 0.5px; margin: 0 0 8px 0;">总监控对象数</p>
-            <p style="font-size: 1.75rem; font-weight: 700; color: #1e293b; margin: 0;">{total_count:,}</p>
-            <p style="font-size: 0.75rem; color: #94a3b8; margin: 4px 0 0 0;">个</p>
-        </div>
-        """, unsafe_allow_html=True)
+        render_metric_card("总监控对象数", f"{total_count:,}", "个", "accent")
 
     with col2:
-        st.markdown(f"""
-        <div style="background: #f0fdfa; border: 1px solid #99f6e4; border-radius: 12px; padding: 20px;">
-            <p style="font-size: 0.7rem; color: #64748b; text-transform: uppercase; letter-spacing: 0.5px; margin: 0 0 8px 0;">可计算对象</p>
-            <p style="font-size: 1.75rem; font-weight: 700; color: #0f766e; margin: 0;">{calculable_count:,}</p>
-            <p style="font-size: 0.75rem; color: #94a3b8; margin: 4px 0 0 0;">个</p>
-        </div>
-        """, unsafe_allow_html=True)
+        render_metric_card("可计算对象", f"{calculable_count:,}", "个", "neutral")
 
     with col3:
-        overlimit_color = "#22c55e" if overlimit_count == 0 else "#ef4444"
-        overlimit_bg = "#f0fdf4" if overlimit_count == 0 else "#fef2f2"
-        overlimit_border = "#bbf7d0" if overlimit_count == 0 else "#fecaca"
         overlimit_sub = "无超限" if overlimit_count == 0 else f"超限率 {overlimit_rate:.1f}%"
-        st.markdown(f"""
-        <div style="background: {overlimit_bg}; border: 1px solid {overlimit_border}; border-radius: 12px; padding: 20px;">
-            <p style="font-size: 0.7rem; color: #64748b; text-transform: uppercase; letter-spacing: 0.5px; margin: 0 0 8px 0;">监管超限对象</p>
-            <p style="font-size: 1.75rem; font-weight: 700; color: {overlimit_color}; margin: 0;">{overlimit_count:,}</p>
-            <p style="font-size: 0.75rem; color: {overlimit_color}; margin: 4px 0 0 0;">{overlimit_sub}</p>
-        </div>
-        """, unsafe_allow_html=True)
+        render_metric_card("监管超限对象", f"{overlimit_count:,}", f"{overlimit_sub}", "success" if overlimit_count == 0 else "danger")
 
     with col4:
-        st.markdown(f"""
-        <div style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 20px;">
-            <p style="font-size: 0.7rem; color: #64748b; text-transform: uppercase; letter-spacing: 0.5px; margin: 0 0 8px 0;">总持仓</p>
-            <p style="font-size: 1.75rem; font-weight: 700; color: #1e293b; margin: 0;">{total_position/10000:,.1f}</p>
-            <p style="font-size: 0.75rem; color: #94a3b8; margin: 4px 0 0 0;">亿元</p>
-        </div>
-        """, unsafe_allow_html=True)
+        render_metric_card("总持仓", f"{total_position/10000:,.1f}", "亿元", "violet")
 
 
 def _apply_local_filters(df: pd.DataFrame) -> pd.DataFrame:
@@ -120,22 +98,13 @@ def _apply_local_filters(df: pd.DataFrame) -> pd.DataFrame:
 
 
 def render(filters: dict, data_loader):
-    st.markdown("""
-    <div style="margin-bottom: 24px;">
-        <h1 style="font-size: 1.75rem; font-weight: 700; color: #0f172a; margin: 0;">
-            🌐 全量债券监管集中度
-        </h1>
-        <p style="font-size: 0.875rem; color: #64748b; margin: 8px 0 0 0;">
-            基于全量债券口径的单债监管集中度监控，缺少归并主键或债券余额的债券将保留展示并标记不可计算
-        </p>
-    </div>
-    """, unsafe_allow_html=True)
+    render_page_header("全量债券监管集中度", "基于全量债券口径的单债监管集中度监控，缺少归并主键或债券余额的债券将保留展示并标记不可计算")
 
     df = data_loader.load_stage1_full_regulatory_concentration()
     filtered_df = _apply_local_filters(df)
 
     _render_kpi_cards(filtered_df)
-    st.markdown("<div style='height: 24px;'></div>", unsafe_allow_html=True)
+    render_vertical_space(24)
 
     display_df = project_page9_full_regulatory_main_table(filtered_df)
 

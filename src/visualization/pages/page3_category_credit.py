@@ -3,12 +3,14 @@
 """
 import pandas as pd
 import streamlit as st
-from src.visualization.components.tables import render_data_table
 from src.visualization.components.controls import (
+    apply_dimension_filter,
     inject_compact_controls_css,
     render_kpi_cards,
-    apply_dimension_filter,
+    render_page_header,
+    render_vertical_space,
 )
+from src.visualization.components.tables import render_data_table
 from src.visualization.display_builders import build_page3_category_credit_views
 
 _PAGE3_SHARED_KEY = "page3_current_dimension_overlimit_shared"
@@ -16,17 +18,7 @@ _PAGE3_SHARED_KEY = "page3_current_dimension_overlimit_shared"
 
 def render(filters: dict, data_loader):
     """渲染分类信用限额页面"""
-    # 页面标题
-    st.markdown("""
-    <div style="margin-bottom: 24px;">
-        <h1 style="font-size: 1.75rem; font-weight: 700; color: #0f172a; margin: 0;">
-            📑 分类信用限额
-        </h1>
-        <p style="font-size: 0.875rem; color: #64748b; margin: 8px 0 0 0;">
-            按行业、省份、地域和城投维度的集中度监控
-        </p>
-    </div>
-    """, unsafe_allow_html=True)
+    render_page_header("分类信用限额", "按行业、省份、地域和城投维度的集中度监控")
     
     inject_compact_controls_css("_page3_compact_controls_css_injected")
     views = build_page3_category_credit_views(data_loader, filters)
@@ -56,7 +48,7 @@ def render(filters: dict, data_loader):
             )
 
             render_kpi_cards(dimension_df, '高风险行业是否超限', position_column="PR后规模(万)")
-            st.markdown("<div style='height: 24px;'></div>", unsafe_allow_html=True)
+            render_vertical_space(24)
 
             display_columns = [
                 '日期', '代码', '资产名称', '内部证券账户名称',
@@ -73,6 +65,9 @@ def render(filters: dict, data_loader):
                 highlight_column='高风险行业是否超限',
                 height=450,
                 export_key="export_page3_tab1_industry",
+                lead_columns=['代码', '资产名称', '高风险行业是否超限', '集中度限额', '集中度', '剩余额度(万)', 'wind行业'],
+                pinned_columns=('代码', '资产名称'),
+                highlight_rows=True,
                 add_total_row=True,
                 total_columns=['PR后规模(万)']
             )
@@ -94,7 +89,7 @@ def render(filters: dict, data_loader):
             )
 
             render_kpi_cards(dimension_df, '高风险省份是否超限', position_column="PR后规模(万)")
-            st.markdown("<div style='height: 24px;'></div>", unsafe_allow_html=True)
+            render_vertical_space(24)
 
             display_columns = [
                 '日期', '代码', '资产名称', '内部证券账户名称',
@@ -111,6 +106,9 @@ def render(filters: dict, data_loader):
                 highlight_column='高风险省份是否超限',
                 height=450,
                 export_key="export_page3_tab2_province",
+                lead_columns=['代码', '资产名称', '高风险省份是否超限', '集中度限额', '集中度', '剩余额度(万)', '省份'],
+                pinned_columns=('代码', '资产名称'),
+                highlight_rows=True,
                 add_total_row=True,
                 total_columns=['PR后规模(万)']
             )
@@ -132,7 +130,7 @@ def render(filters: dict, data_loader):
             )
 
             render_kpi_cards(dimension_df, '地域集中度是否超限', position_column="PR后规模(万)")
-            st.markdown("<div style='height: 24px;'></div>", unsafe_allow_html=True)
+            render_vertical_space(24)
 
             display_columns = [
                 '日期', '代码', '资产名称', '内部证券账户名称',
@@ -149,6 +147,9 @@ def render(filters: dict, data_loader):
                 highlight_column='地域集中度是否超限',
                 height=450,
                 export_key="export_page3_tab3_regional",
+                lead_columns=['代码', '资产名称', '地域集中度是否超限', '集中度限额', '集中度', '剩余额度(万)', '省份'],
+                pinned_columns=('代码', '资产名称'),
+                highlight_rows=True,
                 add_total_row=True,
                 total_columns=['PR后规模(万)']
             )
@@ -170,7 +171,7 @@ def render(filters: dict, data_loader):
             )
 
             render_kpi_cards(dimension_df, '城投集中度是否超限', position_column="PR后规模(万)")
-            st.markdown("<div style='height: 24px;'></div>", unsafe_allow_html=True)
+            render_vertical_space(24)
 
             display_columns = [
                 '日期', '代码', '资产名称', '内部证券账户名称',
@@ -187,6 +188,9 @@ def render(filters: dict, data_loader):
                 highlight_column='城投集中度是否超限',
                 height=450,
                 export_key="export_page3_tab4_citybond",
+                lead_columns=['代码', '资产名称', '城投集中度是否超限', '集中度限额', '集中度', '剩余额度(万)', '省份'],
+                pinned_columns=('代码', '资产名称'),
+                highlight_rows=True,
                 add_total_row=True,
                 total_columns=['PR后规模(万)']
             )

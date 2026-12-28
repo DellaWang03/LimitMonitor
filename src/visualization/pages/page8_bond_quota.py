@@ -62,7 +62,6 @@ def _render_title() -> None:
         str(cached.snapshot_data_date) if cached is not None else None
     )
     render_pretrade_header(
-        icon="🔍",
         title="单券可购额度查询",
         description="输入债券与账户，查看当前交易前快照下的 PR 可购上限及关键风险约束。",
         snapshot_data_date=snapshot_data_date,

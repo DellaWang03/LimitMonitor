@@ -71,11 +71,18 @@ def render_vertical_space(height: int = 24) -> None:
     st.markdown(f"<div style='height: {height}px;'></div>", unsafe_allow_html=True)
 
 
+# 图表配色与卡片一致；红色只表示超限
+CHART_SERIES = ["#2563eb", "#0d9488", "#8b5cf6", "#d97706", "#0ea5e9", "#64748b", "#6366f1", "#65a30d", "#c026d3", "#94a3b8"]
+CHART_LIMIT = "#cbd5e1"
+CHART_NORMAL = "#16a34a"
+CHART_OVERLIMIT = "#dc2626"
+
 # tone -> (背景色, 边框色, 数值色, 说明文字色)
 _METRIC_CARD_TONES: dict[str, tuple[str, str, str, str]] = {
     "neutral": ("#ffffff", "#e2e8f0", "#1e293b", "#64748b"),
-    "accent": ("#ffffff", "#e2e8f0", "#2563eb", "#64748b"),
-    "success": ("#f0fdf4", "#bbf7d0", "#15803d", "#15803d"),
+    "accent": ("linear-gradient(135deg, #dbeafe, #eff6ff 70%)", "#bfdbfe", "#1d4ed8", "#52647c"),
+    "violet": ("linear-gradient(135deg, #f5f3ff, #ffffff 60%)", "#ddd6fe", "#1e293b", "#64748b"),
+    "success": ("linear-gradient(135deg, #f0fdf4, #ffffff 60%)", "#bbf7d0", "#15803d", "#15803d"),
     "warning": ("#fefce8", "#fde047", "#a16207", "#a16207"),
     "danger": ("#fef2f2", "#fecaca", "#dc2626", "#dc2626"),
 }

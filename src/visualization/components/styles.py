@@ -314,6 +314,35 @@ div[data-testid="stMetric"] [data-testid="stMetricDelta"] {
     font-weight: 500;
 }
 
+/* 导出按钮与表格右缘对齐，窄栏中也不换行 */
+[data-testid="stElementContainer"]:has(> .stDownloadButton) {
+    width: 100% !important;
+}
+
+.stDownloadButton {
+    display: flex;
+    justify-content: flex-end;
+    width: 100% !important;
+}
+
+.stDownloadButton > *,
+.stDownloadButton button {
+    width: fit-content !important;
+    white-space: nowrap;
+}
+
+/* 小节标题低于页面标题一级 */
+[data-testid="stMainBlockContainer"] [data-testid="stHeading"] h3,
+[data-testid="stMainBlockContainer"] [data-testid="stMarkdownContainer"] h3 {
+    font-size: 1.125rem;
+    padding: 0.25rem 0;
+}
+
+[data-testid="stMainBlockContainer"] [data-testid="stMarkdownContainer"] h4 {
+    font-size: 1rem;
+    padding: 0.25rem 0;
+}
+
 .stDownloadButton > button:hover {
     background: #dbeafe;
     border-color: #93c5fd;

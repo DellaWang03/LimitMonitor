@@ -73,7 +73,7 @@ def render(filters, data_loader):
 def _render(filters, data_loader):
     del filters
     identity = data_loader.get_snapshot_identity()
-    render_page_header('🔬 科创资产监控',
+    render_page_header('科创资产监控',
                        f"持仓日期：{identity['data_date']} · 全部部门直接持仓 · 提醒含当日及未来 7 个自然日")
     try:
         snapshot = load_snapshot(data_loader)

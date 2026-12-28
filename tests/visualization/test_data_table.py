@@ -59,3 +59,24 @@ def test_only_overlimit_rows_are_highlighted(rendered) -> None:
 def test_large_table_skips_row_highlight(rendered, monkeypatch) -> None:
     monkeypatch.setattr(tables, "MAX_HIGHLIGHT_CELLS", 4)
     assert isinstance(rendered(_frame(), highlight_rows=True)["data"], pd.DataFrame)
+
+
+def test_total_label_follows_lead_column_but_not_in_export(rendered) -> None:
+    result = rendered(
+        _frame().assign(规模=[1.0, 2.0]),
+        lead_columns=["资产代码"], add_total_row=True, total_columns=["规模"], highlight_rows=True,
+    )
+    shown = result["data"].data.iloc[-1]
+    assert (shown["资产代码"], shown["日期"], shown["规模"]) == ("合计", "", 3.0)
+
+    export = result["export"]
+    exported = pd.read_excel(BytesIO(export() if callable(export) else export)).iloc[-1]
+    assert exported["日期"] == "合计"
+
+
+@pytest.mark.parametrize("dtype", ["object", "string", "str"])
+def test_high_risk_status_text_survives_icon_removal(dtype) -> None:
+    from src.visualization.pages.page5_high_risk import _plain_status
+
+    table = pd.DataFrame({"状态": pd.Series(["⚠️ 超限", "✅ 正常"], dtype=dtype)})
+    assert _plain_status(table)["状态"].tolist() == ["超限", "正常"]

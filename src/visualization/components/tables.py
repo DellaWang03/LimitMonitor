@@ -254,7 +254,7 @@ def render_data_table(
     
     # 底部统计和操作栏（放在表格上方）
     if show_summary or enable_export:
-        col1, col2, col3 = st.columns([2, 1, 1])
+        col1, col2 = st.columns([2, 1])
         
         with col1:
             if show_summary:
@@ -283,7 +283,7 @@ def render_data_table(
                     </div>
                     """, unsafe_allow_html=True)
         
-        with col3:
+        with col2:
             if enable_export:
                 # 导出包含总计行；新版 Streamlit 点击时才生成，避免每次刷新都写一遍 Excel
                 export_df = display_df
@@ -306,6 +306,14 @@ def render_data_table(
     for col in pinned_columns:
         if col in column_config:
             column_config[col] = {**column_config[col], "pinned": True}
+
+    # 首列后移时，页面上把“合计”标在最左列；导出表不变
+    if lead_columns and total_values:
+        first = lead_column_order(list(display_df.columns), lead_columns)[0]
+        if first != display_df.columns[0] and first not in total_values:
+            display_df = display_df.copy()
+            display_df.iloc[-1, display_df.columns.get_loc(display_df.columns[0])] = ""
+            display_df.iloc[-1, display_df.columns.get_loc(first)] = "合计"
 
     table_data = display_df
     if (

@@ -65,7 +65,6 @@ def _render_title() -> None:
     cached = st.session_state.get("page10_pretrade_result")
     snapshot_data_date = str(cached.snapshot_data_date) if cached else None
     render_pretrade_header(
-        icon="🧺",
         title="债券组合超限试算",
         description="逐笔录入拟买交易，查看组合合并后的总体结论和共享风险约束。",
         snapshot_data_date=snapshot_data_date,

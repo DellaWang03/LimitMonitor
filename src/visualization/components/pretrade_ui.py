@@ -168,14 +168,13 @@ def inject_pretrade_ui_css() -> None:
 
 def render_pretrade_header(
     *,
-    icon: str,
     title: str,
     description: str,
     snapshot_data_date: str | None,
 ) -> None:
     """渲染与展示页同规格的标题区，并在其下补一行限额快照日期。"""
 
-    render_page_header(f"{icon} {title}", description)
+    render_page_header(title, description)
     st.caption(f"限额快照 · {snapshot_data_date or '查询后确认'}")
 
 

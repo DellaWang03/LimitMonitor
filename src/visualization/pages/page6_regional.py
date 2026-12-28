@@ -5,23 +5,21 @@ import streamlit as st
 import pandas as pd
 import plotly.express as px
 import plotly.graph_objects as go
+from src.visualization.components.controls import (
+    CHART_LIMIT,
+    CHART_NORMAL,
+    CHART_OVERLIMIT,
+    CHART_SERIES,
+    render_page_header,
+    render_vertical_space,
+)
 from src.visualization.components.tables import render_data_table
 from src.visualization.display_builders import build_page6_regional_views
 
 
 def render(filters: dict, data_loader):
     """渲染地域类明细页面"""
-    # 页面标题
-    st.markdown("""
-    <div style="margin-bottom: 24px;">
-        <h1 style="font-size: 1.75rem; font-weight: 700; color: #0f172a; margin: 0;">
-            🗺️ 地域类明细
-        </h1>
-        <p style="font-size: 0.875rem; color: #64748b; margin: 8px 0 0 0;">
-            各省份地域集中度及城投集中度监控
-        </p>
-    </div>
-    """, unsafe_allow_html=True)
+    render_page_header("地域类明细", "各省份地域集中度及城投集中度监控")
     
     # 加载数据（优化：只加载一次）
     with st.spinner("加载数据中..."):
@@ -41,12 +39,12 @@ def render(filters: dict, data_loader):
         # 省份搜索框（文本输入）
         search_province_tab1 = st.text_input(
             "搜索省份",
-            placeholder="🔍 输入省份名称...",
+            placeholder="输入省份名称...",
             key="province_search_tab1",
             label_visibility="collapsed"
         )
         
-        st.markdown("<div style='height: 8px;'></div>", unsafe_allow_html=True)
+        render_vertical_space(8)
         
         # 应用省份搜索筛选
         display_df = views["tables"].get("tab1_detail", pd.DataFrame()).copy()
@@ -64,12 +62,14 @@ def render(filters: dict, data_loader):
             show_summary=True,
             enable_export=True,
             export_key="export_page6_tab1_detail",
+            lead_columns=['省份', '地域集中度是否超限', '地域集中度限额', '地域集中度', '单一地域总持仓剩余额度', '城投集中度是否超限', '城投集中度限额', '城投地域集中度', '单一地域城投持仓剩余额度'],
+            pinned_columns=('省份',),
             add_total_row=True,
             total_columns=['单一地域总持仓_PR', '单一地域城投总持仓_PR']
         )
         
         # 可视化
-        st.markdown("### 📊 地域持仓分布")
+        st.markdown("### 地域持仓分布")
         
         if '省份' in display_df_tab1.columns and '单一地域总持仓_PR' in display_df_tab1.columns:
             col1, col2 = st.columns(2)
@@ -83,6 +83,7 @@ def render(filters: dict, data_loader):
                     x='省份',
                     y='单一地域总持仓_PR',
                     title='地域持仓Top10',
+                    color_discrete_sequence=[CHART_SERIES[0]],
                     labels={'单一地域总持仓_PR': 'PR后规模(万)', '省份': '省份'}
                 )
                 fig.update_layout(xaxis_tickangle=-45)
@@ -98,6 +99,7 @@ def render(filters: dict, data_loader):
                         x='省份',
                         y='单一地域城投总持仓_PR',
                         title='城投持仓Top10',
+                        color_discrete_sequence=[CHART_SERIES[1]],
                         labels={'单一地域城投总持仓_PR': 'PR后规模(万)', '省份': '省份'}
                     )
                     fig2.update_layout(xaxis_tickangle=-45)
@@ -111,12 +113,12 @@ def render(filters: dict, data_loader):
         # 省份搜索框（文本输入）
         search_province_tab2 = st.text_input(
             "搜索省份",
-            placeholder="🔍 输入省份名称...",
+            placeholder="输入省份名称...",
             key="province_search_tab2",
             label_visibility="collapsed"
         )
         
-        st.markdown("<div style='height: 8px;'></div>", unsafe_allow_html=True)
+        render_vertical_space(8)
         
         # 应用省份搜索筛选
         summary_base = views["tables"].get("tab2_summary", pd.DataFrame()).copy()
@@ -134,12 +136,15 @@ def render(filters: dict, data_loader):
             show_summary=True,
             enable_export=True,
             export_key="export_page6_tab2_summary",
+            lead_columns=['省份', '是否超限', '地域集中度限额', '持仓占净资产比', '剩余额度(万)'],
+            pinned_columns=('省份',),
+            highlight_rows=True,
             add_total_row=True,
             total_columns=['PR后规模(万)']
         )
         
         # 可视化 - 集中度对比
-        st.markdown("### 📊 集中度分析")
+        st.markdown("### 集中度分析")
         
         if '省份' in summary_df.columns and '持仓占净资产比' in summary_df.columns and '地域集中度限额' in summary_df.columns:
             col1, col2 = st.columns(2)
@@ -153,13 +158,13 @@ def render(filters: dict, data_loader):
                     x=top15['省份'],
                     y=top15['持仓占净资产比'] * 100,  # 转换为百分比
                     name='实际集中度',
-                    marker_color='lightblue'
+                    marker_color=CHART_SERIES[0]
                 ))
                 fig.add_trace(go.Bar(
                     x=top15['省份'],
                     y=top15['地域集中度限额'] * 100,  # 转换为百分比
                     name='集中度限额',
-                    marker_color='orange'
+                    marker_color=CHART_LIMIT
                 ))
                 
                 fig.update_layout(
@@ -189,7 +194,7 @@ def render(filters: dict, data_loader):
                         y='剩余额度(万)',
                         title='剩余额度分布（Top15）',
                         color='颜色',
-                        color_discrete_map={'正常': 'green', '超限': 'red'},
+                        color_discrete_map={'正常': CHART_NORMAL, '超限': CHART_OVERLIMIT},
                         labels={'剩余额度(万)': '剩余额度(万)', '省份': '省份'}
                     )
                     fig2.update_layout(xaxis_tickangle=-45)
