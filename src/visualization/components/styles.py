@@ -7,8 +7,6 @@
 CUSTOM_CSS = """
 <style>
 /* ====== 全局样式 ====== */
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
-
 * {
     font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
 }
@@ -21,19 +19,15 @@ CUSTOM_CSS = """
 }
 
 /* 主内容区域 */
-.main .block-container {
-    background: transparent;
-    border-radius: 16px;
-    padding: 1rem 2rem 1.5rem;
-    box-shadow: none;
-    max-width: 1400px;
+[data-testid="stMainBlockContainer"] {
+    padding: 2rem clamp(24px, calc(12vw - 80px), 80px) 3rem;
 }
 
 /* Streamlit 顶部壳层 */
 header[data-testid="stHeader"],
 [data-testid="stHeader"],
 [data-testid="stToolbar"] {
-    background: #f8fafc !important;
+    background: transparent !important;
     border-bottom: none !important;
     box-shadow: none !important;
 }
@@ -46,6 +40,12 @@ header[data-testid="stHeader"],
 [data-testid="stToolbar"] {
     top: 0.5rem !important;
     right: 1rem !important;
+    pointer-events: none;
+}
+
+/* 顶部工具条悬浮在筛选区上方，只有按钮本身响应点击 */
+[data-testid="stToolbar"] :is(button, a) {
+    pointer-events: auto;
 }
 
 [data-testid="stDecoration"] {
@@ -116,14 +116,45 @@ section[data-testid="stSidebar"] .stRadio [role="radiogroup"] label:hover * {
     color: #f8fbff !important;
 }
 
-section[data-testid="stSidebar"] .stRadio label[data-checked="true"] {
-    background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
-    color: white;
+/* 功能导航：隐藏单选圆点，用底色表示当前页面 */
+section[data-testid="stSidebar"] .st-key-page_nav,
+section[data-testid="stSidebar"] .st-key-page_nav .stRadio {
+    width: 100% !important;
 }
 
-section[data-testid="stSidebar"] .stRadio label[data-checked="true"] *,
-section[data-testid="stSidebar"] .stRadio [role="radiogroup"] label[data-checked="true"] * {
+section[data-testid="stSidebar"] .st-key-page_nav [role="radiogroup"] {
+    gap: 2px;
+    width: 100%;
+}
+
+section[data-testid="stSidebar"] .st-key-page_nav label {
+    width: 100%;
+    margin: 0;
+    padding: 9px 12px;
+}
+
+section[data-testid="stSidebar"] .st-key-page_nav label > div:first-child {
+    display: none;
+}
+
+section[data-testid="stSidebar"] .st-key-page_nav label [data-testid="stIconMaterial"] {
+    margin-right: 8px;
+    font-size: 1.25rem;
+    color: #94a3b8 !important;
+}
+
+section[data-testid="stSidebar"] .st-key-page_nav label:has(input:checked) {
+    background: rgba(59, 130, 246, 0.24);
+}
+
+section[data-testid="stSidebar"] .st-key-page_nav label:has(input:checked) * {
     color: #ffffff !important;
+    font-weight: 600;
+}
+
+section[data-testid="stSidebar"] .st-key-page_nav label:has(input:focus-visible) {
+    outline: 2px solid #93c5fd;
+    outline-offset: 1px;
 }
 
 section[data-testid="stSidebar"] .stSelectbox [data-baseweb="select"] > div,
@@ -207,30 +238,6 @@ div[data-testid="stMetric"] [data-testid="stMetricDelta"] {
     border-radius: 12px;
 }
 
-/* 表头 */
-.stDataFrame th {
-    background: #f8fafc !important;
-    color: #475569 !important;
-    font-weight: 600 !important;
-    font-size: 0.75rem !important;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
-    padding: 12px 16px !important;
-    border-bottom: 2px solid #e2e8f0 !important;
-}
-
-/* 表格行 */
-.stDataFrame td {
-    padding: 10px 16px !important;
-    font-size: 0.875rem !important;
-    color: #334155;
-    border-bottom: 1px solid #f1f5f9 !important;
-}
-
-.stDataFrame tr:hover td {
-    background-color: #f8fafc !important;
-}
-
 /* ====== 标签页样式 ====== */
 .stTabs [data-baseweb="tab-list"] {
     gap: 0;
@@ -286,18 +293,19 @@ div[data-testid="stMetric"] [data-testid="stMetricDelta"] {
 
 /* ====== 下载按钮 ====== */
 .stDownloadButton > button {
-    background: #10b981;
-    color: white;
-    border: none;
+    background: #ffffff;
+    color: #334155;
+    border: 1px solid #cbd5e1;
     border-radius: 8px;
-    padding: 0.5rem 1rem;
+    padding: 0.4rem 0.9rem;
     font-size: 0.8rem;
     font-weight: 500;
 }
 
 .stDownloadButton > button:hover {
-    background: #059669;
-    box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+    background: #f1f5f9;
+    border-color: #94a3b8;
+    color: #0f172a;
 }
 
 /* ====== 分隔线 ====== */
@@ -401,7 +409,7 @@ h3 {
 }
 
 .stMultiSelect [data-baseweb="select"] input::placeholder {
-    color: #94a3b8;
+    color: #64748b;
 }
 
 .stMultiSelect [data-baseweb="tag"] {
@@ -512,8 +520,7 @@ div[data-testid="stStatusWidget"],
         background: white;
     }
     
-    .main .block-container {
-        box-shadow: none;
+    [data-testid="stMainBlockContainer"] {
         padding: 0;
     }
     
@@ -527,10 +534,23 @@ div[data-testid="stStatusWidget"],
 }
 
 /* ====== 响应式调整 ====== */
-@media (max-width: 768px) {
-    .main .block-container {
-        padding: 1rem;
+@media (max-width: 960px) {
+    /* 顶部留出展开导航和菜单按钮的位置 */
+    [data-testid="stMainBlockContainer"] {
+        padding: 3.5rem 1rem 2rem;
     }
+
+    [data-testid="stMainBlockContainer"] [data-testid="stHorizontalBlock"] {
+        flex-wrap: wrap;
+    }
+
+    [data-testid="stMainBlockContainer"] [data-testid="stColumn"] {
+        flex: 1 1 140px;
+        min-width: 140px;
+    }
+}
+
+@media (max-width: 768px) {
     
     div[data-testid="stMetric"] {
         padding: 1rem;

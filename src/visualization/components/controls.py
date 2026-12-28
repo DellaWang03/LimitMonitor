@@ -47,7 +47,6 @@ def inject_compact_controls_css(css_injected_key: str) -> None:
 def render_page_header(title: str, subtitle: str = "") -> None:
     """
     渲染页面主标题区块，与 page1/page3/page4/page9 等展示页保持同一规格。
-    title 建议带上与侧边栏一致的 emoji，如「🔍 单券可购额度查询」。
     """
     subtitle_html = (
         f'<p style="font-size: 0.875rem; color: #64748b; margin: 8px 0 0 0;">{escape(subtitle)}</p>'
@@ -56,8 +55,8 @@ def render_page_header(title: str, subtitle: str = "") -> None:
     )
     st.markdown(
         f"""
-    <div style="margin-bottom: 24px;">
-        <h1 style="font-size: 1.75rem; font-weight: 700; color: #0f172a; margin: 0;">
+    <div style="margin-bottom: 8px;">
+        <h1 style="font-size: 1.75rem; font-weight: 700; color: #0f172a; margin: 0; padding: 0;">
             {escape(title)}
         </h1>
         {subtitle_html}
@@ -74,11 +73,11 @@ def render_vertical_space(height: int = 24) -> None:
 
 # tone -> (背景色, 边框色, 数值色, 说明文字色)
 _METRIC_CARD_TONES: dict[str, tuple[str, str, str, str]] = {
-    "neutral": ("#ffffff", "#e2e8f0", "#1e293b", "#94a3b8"),
-    "accent": ("#ffffff", "#e2e8f0", "#3b82f6", "#94a3b8"),
-    "success": ("#f0fdf4", "#bbf7d0", "#22c55e", "#22c55e"),
-    "warning": ("#fefce8", "#fde047", "#ca8a04", "#ca8a04"),
-    "danger": ("#fef2f2", "#fecaca", "#ef4444", "#ef4444"),
+    "neutral": ("#ffffff", "#e2e8f0", "#1e293b", "#64748b"),
+    "accent": ("#ffffff", "#e2e8f0", "#2563eb", "#64748b"),
+    "success": ("#f0fdf4", "#bbf7d0", "#15803d", "#15803d"),
+    "warning": ("#fefce8", "#fde047", "#a16207", "#a16207"),
+    "danger": ("#fef2f2", "#fecaca", "#dc2626", "#dc2626"),
 }
 
 
@@ -145,14 +144,14 @@ def render_kpi_cards(
         <div style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 20px;">
             <p style="font-size: 0.7rem; color: #64748b; text-transform: uppercase; letter-spacing: 0.5px; margin: 0 0 8px 0;">总监控对象数</p>
             <p style="font-size: 1.75rem; font-weight: 700; color: #1e293b; margin: 0;">{total_count:,}</p>
-            <p style="font-size: 0.75rem; color: #94a3b8; margin: 4px 0 0 0;">个</p>
+            <p style="font-size: 0.75rem; color: #64748b; margin: 4px 0 0 0;">个</p>
         </div>
         """,
             unsafe_allow_html=True,
         )
 
     with col2:
-        status_color = "#22c55e" if overlimit_count == 0 else "#ef4444"
+        status_color = "#15803d" if overlimit_count == 0 else "#dc2626"
         status_bg = "#f0fdf4" if overlimit_count == 0 else "#fef2f2"
         status_border = "#bbf7d0" if overlimit_count == 0 else "#fecaca"
         st.markdown(
@@ -171,8 +170,8 @@ def render_kpi_cards(
             f"""
         <div style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 20px;">
             <p style="font-size: 0.7rem; color: #64748b; text-transform: uppercase; letter-spacing: 0.5px; margin: 0 0 8px 0;">正常对象</p>
-            <p style="font-size: 1.75rem; font-weight: 700; color: #22c55e; margin: 0;">{normal_count:,}</p>
-            <p style="font-size: 0.75rem; color: #94a3b8; margin: 4px 0 0 0;">个</p>
+            <p style="font-size: 1.75rem; font-weight: 700; color: #15803d; margin: 0;">{normal_count:,}</p>
+            <p style="font-size: 0.75rem; color: #64748b; margin: 4px 0 0 0;">个</p>
         </div>
         """,
             unsafe_allow_html=True,
@@ -184,7 +183,7 @@ def render_kpi_cards(
         <div style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 20px;">
             <p style="font-size: 0.7rem; color: #64748b; text-transform: uppercase; letter-spacing: 0.5px; margin: 0 0 8px 0;">总持仓</p>
             <p style="font-size: 1.75rem; font-weight: 700; color: #1e293b; margin: 0;">{total_position / 10000:,.1f}</p>
-            <p style="font-size: 0.75rem; color: #94a3b8; margin: 4px 0 0 0;">亿元</p>
+            <p style="font-size: 0.75rem; color: #64748b; margin: 4px 0 0 0;">亿元</p>
         </div>
         """,
             unsafe_allow_html=True,

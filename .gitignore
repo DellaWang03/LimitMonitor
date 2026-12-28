@@ -70,7 +70,8 @@ tmp/
 htmlcov/
 
 # Streamlit
-.streamlit/
+.streamlit/*
+!.streamlit/config.toml
 
 # 快照文件（可选：如果快照文件过大可以忽略）
 # data/snapshots/
