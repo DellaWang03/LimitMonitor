@@ -11,7 +11,7 @@ import pandas as pd
 from src.visualization.bond_quota_query import query_bond_remaining_quota
 
 
-def _safe_float(value: Any, default: float = 0.0) -> float:
+def _safe_float(value: Any, default: float | None = 0.0) -> float | None:
     try:
         if pd.isna(value):
             return default
@@ -738,13 +738,13 @@ def build_page5_high_risk_views(data_loader, filters: dict | None = None) -> dic
         "kpis": {
             "tab1_province": {
                 "concentration": _safe_float(province_kpi_row.get("高风险省份集中度")),
-                "limit": _safe_float(province_kpi_row.get("集中度限额", province_kpi_row.get("指标值"))),
+                "limit": _safe_float(province_kpi_row.get("集中度限额", province_kpi_row.get("指标值")), default=None),
                 "total_position_wan": _safe_float(province_kpi_row.get("高风险省份总持仓_PR")),
                 "remaining_wan": _safe_float(province_kpi_row.get("高风险省份总持仓剩余额度(万)")),
             },
             "tab2_industry": {
                 "concentration": _safe_float(industry_kpi_row.get("高风险行业集中度")),
-                "limit": _safe_float(industry_kpi_row.get("集中度限额", industry_kpi_row.get("指标值"))),
+                "limit": _safe_float(industry_kpi_row.get("集中度限额", industry_kpi_row.get("指标值")), default=None),
                 "total_position_wan": _safe_float(industry_kpi_row.get("高风险行业总持仓_PR")),
                 "remaining_wan": _safe_float(industry_kpi_row.get("高风险行业总持仓剩余额度(万)")),
             },

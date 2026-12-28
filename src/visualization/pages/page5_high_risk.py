@@ -22,6 +22,11 @@ def _plain_status(table):
     return table.assign(状态=table["状态"].str.split().str[-1])
 
 
+def _limit_text(limit):
+    """限额缺失时明确提示，避免与真正的 0% 限额混淆。"""
+    return "限额 未配置" if limit is None else f"限额 {limit:.2%}"
+
+
 def render(filters: dict, data_loader):
     """渲染高风险类明细页面"""
     render_page_header("高风险类明细", "高风险省份及行业的集中度监控")
@@ -44,8 +49,8 @@ def render(filters: dict, data_loader):
             
             with col1:
                 concentration = float(kpi.get('concentration', 0))
-                limit = float(kpi.get('limit', 0))
-                render_metric_card("集中度", f"{concentration:.2%}", f"限额 {limit:.2%}", "accent")
+                limit_text = _limit_text(kpi.get('limit'))
+                render_metric_card("集中度", f"{concentration:.2%}", limit_text, "accent")
             
             with col2:
                 total_position = float(kpi.get('total_position_wan', 0))
@@ -102,8 +107,8 @@ def render(filters: dict, data_loader):
             
             with col1:
                 concentration = float(kpi.get('concentration', 0))
-                limit = float(kpi.get('limit', 0))
-                render_metric_card("集中度", f"{concentration:.2%}", f"限额 {limit:.2%}", "accent")
+                limit_text = _limit_text(kpi.get('limit'))
+                render_metric_card("集中度", f"{concentration:.2%}", limit_text, "accent")
             
             with col2:
                 total_position = float(kpi.get('total_position_wan', 0))

@@ -89,11 +89,21 @@ def test_high_risk_status_accepts_empty_detail() -> None:
     assert _plain_status(table).empty
 
 
-def test_high_risk_limit_reads_archived_column() -> None:
+@pytest.mark.parametrize(
+    ("limit_columns", "expected", "text"),
+    [
+        ({"指标值": [0.1]}, 0.1, "限额 10.00%"),
+        ({"指标值": [0.0]}, 0.0, "限额 0.00%"),
+        ({"指标值": [None]}, None, "限额 未配置"),
+        ({}, None, "限额 未配置"),
+    ],
+)
+def test_high_risk_limit_distinguishes_missing_from_zero(limit_columns, expected, text) -> None:
     from src.visualization.display_builders import build_page5_high_risk_views
+    from src.visualization.pages.page5_high_risk import _limit_text
 
     def summary(kind):
-        return pd.DataFrame({"指标值": [0.1], f"{kind}集中度": [0.07], f"{kind}总持仓_PR": [7.0],
+        return pd.DataFrame({**limit_columns, f"{kind}集中度": [0.07], f"{kind}总持仓_PR": [7.0],
                              f"{kind}总持仓剩余额度(万)": [3.0]})
 
     class Loader:
@@ -110,4 +120,6 @@ def test_high_risk_limit_reads_archived_column() -> None:
             })
 
     kpis = build_page5_high_risk_views(Loader(), {})["kpis"]
-    assert [kpis[key]["limit"] for key in ("tab1_province", "tab2_industry")] == [0.1, 0.1]
+    for key in ("tab1_province", "tab2_industry"):
+        assert kpis[key]["limit"] == expected
+        assert _limit_text(kpis[key]["limit"]) == text
