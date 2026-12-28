@@ -8,8 +8,8 @@ from typing import Optional
 
 logger = logging.getLogger(__name__)
 
-SIDEBAR_BADGE_BG = "rgba(59, 130, 246, 0.14)"
-SIDEBAR_BADGE_BORDER = "rgba(96, 165, 250, 0.22)"
+SIDEBAR_BADGE_BG = "rgba(255, 255, 255, 0.09)"
+SIDEBAR_BADGE_BORDER = "rgba(255, 255, 255, 0.18)"
 SIDEBAR_BADGE_TEXT = "#dbeafe"
 
 
