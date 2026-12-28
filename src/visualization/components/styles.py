@@ -55,7 +55,7 @@ header[data-testid="stHeader"],
 /* ====== 侧边栏样式 ====== */
 section[data-testid="stSidebar"],
 section[data-testid="stSidebar"] > div {
-    background: linear-gradient(180deg, #234a84 0%, #1d3d6e 100%) !important;
+    background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%) !important;
     border-right: none !important;
     box-shadow: none !important;
 }
@@ -78,7 +78,8 @@ section[data-testid="stSidebar"] .stMarkdown h3 {
 }
 
 section[data-testid="stSidebar"] hr {
-    border-color: rgba(255, 255, 255, 0.16);
+    border-color: #334155;
+    opacity: 0.5;
 }
 
 /* 侧边栏Radio按钮 */
@@ -143,7 +144,7 @@ section[data-testid="stSidebar"] .st-key-page_nav label span[role="img"] {
 }
 
 section[data-testid="stSidebar"] .st-key-page_nav label:has(input:checked) {
-    background: rgba(255, 255, 255, 0.17);
+    background: rgba(59, 130, 246, 0.24);
 }
 
 section[data-testid="stSidebar"] .st-key-page_nav label:has(input:checked) * {
@@ -152,14 +153,14 @@ section[data-testid="stSidebar"] .st-key-page_nav label:has(input:checked) * {
 }
 
 /* 每个页面一种图标颜色，便于快速辨认；红色留给超限 */
-section[data-testid="stSidebar"] .st-key-page_nav [role="radiogroup"] label:nth-of-type(1) span[role="img"] { color: #93c5fd !important; }
+section[data-testid="stSidebar"] .st-key-page_nav [role="radiogroup"] label:nth-of-type(1) span[role="img"] { color: #60a5fa !important; }
 section[data-testid="stSidebar"] .st-key-page_nav [role="radiogroup"] label:nth-of-type(2) span[role="img"] { color: #fb923c !important; }
 section[data-testid="stSidebar"] .st-key-page_nav [role="radiogroup"] label:nth-of-type(3) span[role="img"] { color: #2dd4bf !important; }
 section[data-testid="stSidebar"] .st-key-page_nav [role="radiogroup"] label:nth-of-type(4) span[role="img"] { color: #c4b5fd !important; }
 section[data-testid="stSidebar"] .st-key-page_nav [role="radiogroup"] label:nth-of-type(5) span[role="img"] { color: #fbbf24 !important; }
 section[data-testid="stSidebar"] .st-key-page_nav [role="radiogroup"] label:nth-of-type(6) span[role="img"] { color: #4ade80 !important; }
 section[data-testid="stSidebar"] .st-key-page_nav [role="radiogroup"] label:nth-of-type(7) span[role="img"] { color: #f0abfc !important; }
-section[data-testid="stSidebar"] .st-key-page_nav [role="radiogroup"] label:nth-of-type(8) span[role="img"] { color: #7dd3fc !important; }
+section[data-testid="stSidebar"] .st-key-page_nav [role="radiogroup"] label:nth-of-type(8) span[role="img"] { color: #38bdf8 !important; }
 section[data-testid="stSidebar"] .st-key-page_nav [role="radiogroup"] label:nth-of-type(9) span[role="img"] { color: #a5b4fc !important; }
 section[data-testid="stSidebar"] .st-key-page_nav [role="radiogroup"] label:nth-of-type(10) span[role="img"] { color: #5eead4 !important; }
 
