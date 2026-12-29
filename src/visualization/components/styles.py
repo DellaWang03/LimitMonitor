@@ -67,6 +67,24 @@ section[data-testid="stSidebar"] > div {
     box-shadow: none !important;
 }
 
+/* 收起箭头：与持仓穿透同色，并始终显示（Streamlit 默认只在悬停侧栏时出现） */
+section[data-testid="stSidebar"][aria-expanded="true"] [data-testid="stSidebarCollapseButton"] {
+    visibility: visible !important;
+}
+
+[data-testid="stSidebarCollapseButton"] button,
+[data-testid="stSidebarCollapseButton"] button * {
+    color: #dbe7f5 !important;
+}
+
+[data-testid="stSidebarCollapseButton"] button:hover {
+    background: #ffffff15 !important;
+}
+
+[data-testid="stSidebarCollapseButton"] button:hover * {
+    color: #ffffff !important;
+}
+
 section[data-testid="stSidebar"] .stMarkdown {
     color: #e2e8f0;
 }
